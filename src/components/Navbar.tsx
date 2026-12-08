@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarCheck, Menu, Phone, X } from 'lucide-react';
 import { CLINIC_CONFIG, NAV_LINKS } from '../config/clinic';
-import { PearlLogo } from './PearlLogo';
+import { SmileLogo } from './SmileLogo';
 
 interface NavbarProps {
   onNavigate: (targetId: string) => void;
@@ -17,7 +17,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
     const onScroll = () => {
       setIsScrolled(window.scrollY > 48);
 
-      // Active section tracking
       const scrollMid = window.scrollY + window.innerHeight * 0.35;
       let current: string = 'home';
       for (const link of NAV_LINKS) {
@@ -58,13 +57,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
           href="#home"
           onClick={(e) => handleLinkClick(e, 'home')}
           className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#167C80] rounded-xl"
-          aria-label="Pearl Dental and Implant Clinic Home"
+          aria-label="Smile Dental Clinic Home"
         >
-          <PearlLogo variant={isScrolled ? 'dark' : 'light'} />
+          <SmileLogo variant={isScrolled ? 'dark' : 'light'} />
         </a>
 
-        {/* Desktop links */}
-        <ul className="hidden lg:flex items-center gap-7">
+        {/* Centre: Navigation Links */}
+        <ul className="hidden xl:flex items-center gap-6">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
             return (
@@ -72,18 +71,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
                 <a
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.id)}
-                  className={`group relative py-1.5 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-300 ${
+                  className={`group relative py-1.5 text-[13px] font-medium tracking-[0.01em] transition-colors duration-300 ${
                     isScrolled
                       ? isActive
                         ? 'text-[#167C80]'
                         : 'text-[#28343C] hover:text-[#142A40]'
                       : isActive
-                        ? 'text-[#D9F0ED]'
-                        : 'text-[#FAFAF7]/90 hover:text-white'
+                      ? 'text-[#D9F0ED]'
+                      : 'text-[#FAFAF7]/90 hover:text-white'
                   }`}
                 >
                   {link.label}
-                  {/* Active indicator & hover underline */}
                   <span
                     className={`absolute bottom-0 left-0 h-[2px] rounded-full transition-all duration-300 ${
                       isScrolled ? 'bg-[#167C80]' : 'bg-[#D9F0ED]'
@@ -99,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
           })}
         </ul>
 
-        {/* Right CTA & Mobile toggle */}
+        {/* Right: BOOK APPOINTMENT + Mobile Toggle */}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -107,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
             className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-[#167C80] px-4 py-2.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-white uppercase shadow-[0_8px_20px_-6px_rgba(22,124,128,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#12686B] hover:shadow-[0_12px_26px_-6px_rgba(22,124,128,0.58)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9F0ED] cursor-pointer"
           >
             <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Book an Appointment</span>
+            <span>Book Appointment</span>
           </button>
 
           <button
@@ -115,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className={`inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
+            className={`inline-flex xl:hidden h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
               isScrolled
                 ? 'border-[#142A40]/15 bg-[#FAFAF7] text-[#142A40]'
                 : 'border-white/25 bg-white/10 text-white'
@@ -134,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-[#142A40]/10 bg-[#FAFAF7]/98 p-5 shadow-[0_24px_50px_-14px_rgba(20,42,64,0.22)] backdrop-blur-xl lg:hidden"
+            className="mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-[#142A40]/10 bg-[#FAFAF7]/98 p-5 shadow-[0_24px_50px_-14px_rgba(20,42,64,0.22)] backdrop-blur-xl xl:hidden"
           >
             <ul className="flex flex-col gap-1">
               {NAV_LINKS.map((link, idx) => {
@@ -172,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#167C80] px-5 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-white uppercase shadow-md"
               >
                 <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Book an Appointment</span>
+                <span>Book Appointment</span>
               </button>
               <a
                 href={CLINIC_CONFIG.phoneHref}

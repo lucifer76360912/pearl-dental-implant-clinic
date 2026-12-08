@@ -10,28 +10,29 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
-const CLINIC_WHATSAPP_NUMBER = (process.env.CLINIC_WHATSAPP_NUMBER || '918198841892').replace(/\D/g, '');
+const CLINIC_WHATSAPP_NUMBER = (process.env.CLINIC_WHATSAPP_NUMBER || '918288929143').replace(/\D/g, '');
 const DATA_DIR = path.join(__dirname, 'data');
 const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
 
 const ALLOWED_REASONS = new Set([
   'General Dental Consultation',
   'Dental Implants',
-  'Cosmetic Dentistry',
+  'Clear Aligners',
+  'Braces',
+  'Root Canal Treatment',
   'Teeth Whitening',
-  'Wisdom Tooth Concern',
-  'Restorative Care',
+  'Tooth Extraction',
+  'Smile Designing',
   'Other',
 ]);
 
 const ALLOWED_TIMES = new Set([
-  'Morning (9:30 AM – 12:30 PM)',
-  'Afternoon (12:30 PM – 4:00 PM)',
-  'Evening (4:00 PM – 7:30 PM)',
+  'Morning',
+  'Afternoon',
+  'Evening',
   'Flexible / Call to Confirm',
 ]);
 
-// Lightweight in-memory duplicate guard (key -> timestamp)
 const recentSubmissions = new Map();
 
 app.use(cors());
@@ -51,6 +52,12 @@ function normalizeIndianPhone(raw) {
     return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
   }
   return null;
+}
+
+function isValidOptionalEmail(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
 }
 
 function isValidFutureOrTodayDate(dateStr) {
@@ -73,20 +80,23 @@ function isValidFutureOrTodayDate(dateStr) {
 
 function buildWhatsAppUrl(payload, referenceId) {
   const lines = [
-    'Hello Pearl Dental and Implant Clinic,',
+    'Hello Smile Dental Clinic (Sector 38-D, Chandigarh),',
     'I would like to request an appointment enquiry:',
     '',
     `Ref: ${referenceId}`,
     `Name: ${payload.fullName}`,
     `Phone: ${payload.phone}`,
-    `Preferred Date: ${payload.preferredDate}`,
-    `Preferred Time: ${payload.preferredTime}`,
-    `Reason for Visit: ${payload.reasonForVisit}`,
   ];
+  if (payload.email) lines.push(`Email: ${payload.email}`);
+  lines.push(
+    `Preferred Treatment: ${payload.reasonForVisit}`,
+    `Preferred Date: ${payload.preferredDate}`,
+    `Preferred Time: ${payload.preferredTime}`
+  );
   if (payload.message) {
-    lines.push(`Notes: ${payload.message}`);
+    lines.push(`Message: ${payload.message}`);
   }
-  lines.push('', 'Please let me know available consultation timings.');
+  lines.push('', 'Please confirm available consultation timings.');
   return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
@@ -107,13 +117,14 @@ function persistEnquiry(record) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'pearl-dental-api' });
+  res.json({ status: 'ok', service: 'smile-dental-clinic-api' });
 });
 
 app.post('/api/appointments', (req, res) => {
   const body = req.body || {};
   const fullName = String(body.fullName || '').trim();
   const normalizedPhone = normalizeIndianPhone(body.phone);
+  const email = String(body.email || '').trim().slice(0, 120);
   const preferredDate = String(body.preferredDate || '').trim();
   const preferredTime = String(body.preferredTime || '').trim();
   const reasonForVisit = String(body.reasonForVisit || '').trim();
@@ -126,6 +137,9 @@ app.post('/api/appointments', (req, res) => {
   if (!normalizedPhone) {
     errors.phone = 'Please enter a valid 10-digit Indian mobile number.';
   }
+  if (!isValidOptionalEmail(email)) {
+    errors.email = 'Please enter a valid email address or leave it blank.';
+  }
   if (!isValidFutureOrTodayDate(preferredDate)) {
     errors.preferredDate = 'Please choose a valid date from today up to 6 months ahead.';
   }
@@ -133,7 +147,7 @@ app.post('/api/appointments', (req, res) => {
     errors.preferredTime = 'Please select a preferred time window.';
   }
   if (!ALLOWED_REASONS.has(reasonForVisit)) {
-    errors.reasonForVisit = 'Please select a reason for your visit.';
+    errors.reasonForVisit = 'Please select a preferred treatment.';
   }
 
   if (Object.keys(errors).length > 0) {
@@ -144,7 +158,6 @@ app.post('/api/appointments', (req, res) => {
     });
   }
 
-  // Prevent accidental duplicate submissions within 2 minutes
   const dedupeKey = `${normalizedPhone}|${preferredDate}|${reasonForVisit}`;
   const now = Date.now();
   const lastAt = recentSubmissions.get(dedupeKey);
@@ -156,16 +169,16 @@ app.post('/api/appointments', (req, res) => {
   }
   recentSubmissions.set(dedupeKey, now);
 
-  // Clean expired entries periodically
   for (const [k, ts] of recentSubmissions.entries()) {
     if (now - ts > 300_000) recentSubmissions.delete(k);
   }
 
-  const referenceId = `PD-${Math.random().toString(36).slice(2, 6).toUpperCase()}${String(now).slice(-3)}`;
+  const referenceId = `SDC-${Math.random().toString(36).slice(2, 6).toUpperCase()}${String(now).slice(-3)}`;
   const record = {
     referenceId,
     fullName,
     phone: normalizedPhone,
+    email,
     preferredDate,
     preferredTime,
     reasonForVisit,
@@ -180,12 +193,11 @@ app.post('/api/appointments', (req, res) => {
     ok: true,
     referenceId,
     status: 'enquiry_received',
-    note: 'Your appointment enquiry has been recorded. Clinic staff will confirm availability—no slot is final until confirmed.',
+    note: 'Your appointment request has been received. Smile Dental Clinic will confirm final appointment availability.',
     whatsappUrl,
   });
 });
 
-// Serve built frontend in production
 const distDir = path.resolve(__dirname, '..', 'dist');
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
@@ -195,5 +207,5 @@ if (fs.existsSync(distDir)) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Pearl Dental API listening on http://localhost:${PORT}`);
+  console.log(`Smile Dental Clinic API listening on http://localhost:${PORT}`);
 });

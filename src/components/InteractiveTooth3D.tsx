@@ -2,11 +2,11 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { Compass, Info, RotateCcw, Sparkles } from 'lucide-react';
+import { Compass, Info, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 
 export interface ToothHotspot {
-  id: 'crown' | 'enamel' | 'dentin' | 'root' | 'gumline';
+  id: 'crown' | 'enamel' | 'dentin' | 'pulp' | 'gumline' | 'root';
   label: string;
   subtitle: string;
   description: string;
@@ -22,43 +22,52 @@ const HOTSPOTS: ToothHotspot[] = [
     description:
       'The upper part of the tooth visible above the gumline, contoured to support biting, chewing, and natural smile harmony.',
     position: [0.35, 1.42, 0.32],
-    svgPos: { x: '50%', y: '22%' },
+    svgPos: { x: '50%', y: '18%' },
   },
   {
     id: 'enamel',
     label: 'Enamel',
     subtitle: 'Protective Outer Layer',
     description:
-      'The smooth, mineral-rich outer shell covering the crown, designed to protect the tooth from everyday wear and temperature changes.',
+      'The smooth, mineral-rich outer shell covering the crown, protecting the tooth from everyday chewing wear and temperature sensitivity.',
     position: [0.95, 0.86, 0.15],
-    svgPos: { x: '70%', y: '34%' },
+    svgPos: { x: '73%', y: '33%' },
   },
   {
     id: 'dentin',
     label: 'Dentin',
     subtitle: 'Supportive Core Layer',
     description:
-      'Located directly beneath the enamel, dentin provides structural support and contributes to a tooth’s natural warm ivory tone.',
+      'Located directly beneath the enamel, dentin provides structural resilience and gives a tooth its natural warm ivory tone.',
     position: [-0.82, 0.65, 0.28],
-    svgPos: { x: '34%', y: '41%' },
+    svgPos: { x: '30%', y: '38%' },
+  },
+  {
+    id: 'pulp',
+    label: 'Pulp',
+    subtitle: 'Inner Nerve & Vessel Chamber',
+    description:
+      'The central chamber inside the tooth housing nerves and blood vessels; root canal treatment addresses infection or inflammation within this space.',
+    position: [0.02, 0.45, 0.42],
+    svgPos: { x: '50%', y: '44%' },
   },
   {
     id: 'gumline',
-    label: 'Gumline',
-    subtitle: 'Gingival Margin',
+    label: 'Gum Tissue',
+    subtitle: 'Gingival Collar',
     description:
-      'The gentle soft-tissue collar surrounding the neck of the tooth, playing an important role in supporting oral comfort and hygiene.',
-    position: [0.88, 0.04, 0.32],
-    svgPos: { x: '74%', y: '56%' },
+      'The supportive soft tissue surrounding the neck of the tooth that helps protect underlying bone and maintain oral comfort.',
+    position: [0.92, 0.04, 0.32],
+    svgPos: { x: '76%', y: '57%' },
   },
   {
     id: 'root',
     label: 'Root',
     subtitle: 'Supporting Foundation',
     description:
-      'The lower portion anchored beneath the gumline that stabilizes the tooth comfortably in the jaw.',
+      'The lower portion anchored beneath the gumline that stabilizes the tooth securely in the jaw.',
     position: [-0.48, -0.95, 0.28],
-    svgPos: { x: '38%', y: '77%' },
+    svgPos: { x: '36%', y: '78%' },
   },
 ];
 
@@ -66,17 +75,18 @@ interface AnatomicalToothMeshProps {
   activeId: ToothHotspot['id'];
   onSelect: (id: ToothHotspot['id']) => void;
   exploreMode: boolean;
+  zoomScale: number;
 }
 
 const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
   activeId,
   onSelect,
   exploreMode,
+  zoomScale,
 }) => {
   const groupRef = useRef<THREE.Group>(null);
   const pointerTilt = useRef({ x: 0, y: 0 });
 
-  // Sculpted organic molar crown geometry
   const crownGeometry = useMemo(() => {
     const geom = new THREE.SphereGeometry(0.86, 64, 48);
     const pos = geom.attributes.position;
@@ -85,7 +95,6 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
       let y = pos.getY(i);
       let z = pos.getZ(i);
 
-      // Taper toward cervical neck and square off crown slightly
       const ny = y / 0.86;
       const angle = Math.atan2(z, x);
       const squaring = 1 + 0.08 * Math.cos(4 * angle);
@@ -98,7 +107,6 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
         z *= taper;
       }
 
-      // Sculpt 4 gentle molar cusps + central occlusal fossa on top
       if (ny > 0.2) {
         const r = Math.sqrt(x * x + z * z);
         const cuspWave = Math.cos(2 * angle) * Math.sin(2 * angle) * 0.06;
@@ -113,7 +121,6 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
     return geom;
   }, []);
 
-  // Inner dentin core
   const dentinGeometry = useMemo(() => {
     const geom = new THREE.SphereGeometry(0.6, 40, 32);
     geom.scale(0.95, 1.05, 0.88);
@@ -121,7 +128,13 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
     return geom;
   }, []);
 
-  // Bifurcated anatomical root curves
+  const pulpGeometry = useMemo(() => {
+    const geom = new THREE.SphereGeometry(0.26, 32, 24);
+    geom.scale(0.85, 1.45, 0.78);
+    geom.translate(0, 0.42, 0);
+    return geom;
+  }, []);
+
   const { leftRoot, rightRoot } = useMemo(() => {
     const makeRoot = (xOffset: number, curveOut: number) => {
       const points = [
@@ -148,7 +161,6 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
     };
   }, []);
 
-  // Soft gingival collar
   const gumGeometry = useMemo(() => {
     const torus = new THREE.TorusGeometry(0.68, 0.16, 28, 64);
     const pos = torus.attributes.position;
@@ -177,13 +189,15 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
     }
     groupRef.current.rotation.x = pointerTilt.current.x * 0.4;
     groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 1.2) * 0.05;
+    const nextScale = THREE.MathUtils.lerp(groupRef.current.scale.x, zoomScale, 0.08);
+    groupRef.current.scale.setScalar(nextScale);
   });
 
-  const isDentinActive = activeId === 'dentin';
+  const isInnerView = activeId === 'dentin' || activeId === 'pulp';
 
   return (
     <group ref={groupRef} scale={0.96}>
-      {/* Enamel / Crown outer shell */}
+      {/* Crown / Enamel shell */}
       <mesh geometry={crownGeometry} castShadow receiveShadow>
         <meshPhysicalMaterial
           color={activeId === 'crown' || activeId === 'enamel' ? '#FFFFFF' : '#FAFAF7'}
@@ -191,22 +205,34 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
           metalness={0.02}
           clearcoat={0.95}
           clearcoatRoughness={0.1}
-          transmission={isDentinActive ? 0.55 : 0.12}
-          opacity={isDentinActive ? 0.7 : 1}
-          transparent={isDentinActive}
+          transmission={isInnerView ? 0.65 : 0.12}
+          opacity={isInnerView ? 0.52 : 1}
+          transparent={isInnerView}
           ior={1.54}
           sheen={0.4}
           sheenColor="#D9F0ED"
         />
       </mesh>
 
-      {/* Inner Dentin core */}
+      {/* Dentin core */}
       <mesh geometry={dentinGeometry}>
         <meshStandardMaterial
-          color={isDentinActive ? '#C6A66B' : '#EAE0C8'}
-          emissive={isDentinActive ? '#C6A66B' : '#000000'}
-          emissiveIntensity={isDentinActive ? 0.28 : 0}
+          color={activeId === 'dentin' ? '#C6A66B' : '#EAE0C8'}
+          emissive={activeId === 'dentin' ? '#C6A66B' : '#000000'}
+          emissiveIntensity={activeId === 'dentin' ? 0.28 : 0}
+          opacity={activeId === 'pulp' ? 0.5 : 1}
+          transparent={activeId === 'pulp'}
           roughness={0.45}
+        />
+      </mesh>
+
+      {/* Inner Pulp chamber */}
+      <mesh geometry={pulpGeometry}>
+        <meshStandardMaterial
+          color={activeId === 'pulp' ? '#167C80' : '#D97B7A'}
+          emissive={activeId === 'pulp' ? '#167C80' : '#000000'}
+          emissiveIntensity={activeId === 'pulp' ? 0.45 : 0}
+          roughness={0.35}
         />
       </mesh>
 
@@ -228,7 +254,7 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
         />
       </mesh>
 
-      {/* Soft Gumline collar */}
+      {/* Soft Gum tissue collar */}
       <mesh geometry={gumGeometry} position={[0, 0.05, 0]} receiveShadow>
         <meshPhysicalMaterial
           color={activeId === 'gumline' ? '#E9ABA6' : '#E6BDB9'}
@@ -239,13 +265,13 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
         />
       </mesh>
 
-      {/* Subtle aqua orbital highlight ring */}
+      {/* Orbital aqua highlight ring */}
       <mesh rotation={[Math.PI / 2.2, 0.2, 0]} position={[0, 0.25, 0]}>
         <torusGeometry args={[1.42, 0.008, 12, 96]} />
         <meshBasicMaterial color="#167C80" transparent opacity={0.22} />
       </mesh>
 
-      {/* Interactive 3D Hotspots */}
+      {/* Hotspots */}
       {HOTSPOTS.map((spot) => {
         const isActive = activeId === spot.id;
         return (
@@ -286,6 +312,7 @@ const AnatomicalToothMesh: React.FC<AnatomicalToothMeshProps> = ({
 export const InteractiveTooth3D: React.FC = () => {
   const [activeId, setActiveId] = useState<ToothHotspot['id']>('crown');
   const [exploreMode, setExploreMode] = useState(false);
+  const [zoomScale, setZoomScale] = useState(0.96);
   const [isDesktop, setIsDesktop] = useState(true);
 
   useEffect(() => {
@@ -315,47 +342,67 @@ export const InteractiveTooth3D: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading
-            label="Interactive 3D Anatomy"
-            title="UNDERSTAND YOUR SMILE."
-            subtitle="Explore the natural structure of a tooth to understand how preventive and restorative care protect your smile."
+            label="Interactive Dental Technology"
+            title="WHERE PRECISION MEETS YOUR SMILE."
+            subtitle="Explore the anatomical structure of a tooth to understand how preventive, endodontic, and restorative treatments support your oral health."
           />
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleExploreCycle}
-              className="inline-flex items-center gap-2.5 rounded-xl bg-[#167C80] px-6 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.09em] text-white uppercase shadow-[0_12px_26px_-10px_rgba(22,124,128,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#12686B] cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-xl bg-[#167C80] px-5 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.09em] text-white uppercase shadow-[0_12px_26px_-10px_rgba(22,124,128,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#12686B] cursor-pointer"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
-              <span>Explore the Model</span>
+              <span>Explore Anatomy</span>
             </button>
+
+            {isDesktop && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setZoomScale((s) => Math.min(1.22, Number((s + 0.1).toFixed(2))))}
+                  aria-label="Zoom in 3D dental model"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#142A40]/15 bg-[#F2F0EA] text-[#142A40] transition-colors hover:bg-[#D9F0ED]/60 cursor-pointer"
+                >
+                  <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomScale((s) => Math.max(0.76, Number((s - 0.1).toFixed(2))))}
+                  aria-label="Zoom out 3D dental model"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#142A40]/15 bg-[#F2F0EA] text-[#142A40] transition-colors hover:bg-[#D9F0ED]/60 cursor-pointer"
+                >
+                  <ZoomOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
+            )}
+
             {exploreMode && isDesktop && (
               <button
                 type="button"
                 onClick={() => {
                   setExploreMode(false);
+                  setZoomScale(0.96);
                   setActiveId('crown');
                 }}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#142A40]/15 bg-[#F2F0EA] px-4 py-3.5 text-xs font-semibold text-[#142A40] transition-colors hover:bg-[#D9F0ED]/50 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Auto-Rotate</span>
+                <span>Reset</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Main Interactive Stage */}
         <div className="mt-12 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left / Center 3D Canvas (Desktop) or Simplified Interactive SVG (Mobile) */}
           <div className="relative lg:col-span-7">
             <div className="relative h-[400px] sm:h-[480px] lg:h-[520px] w-full overflow-hidden rounded-[2rem] border border-[#142A40]/8 bg-gradient-to-br from-[#FFFFFF] via-[#F2F0EA]/70 to-[#D9F0ED]/35 shadow-[0_24px_60px_-24px_rgba(20,42,64,0.14)]">
-              {/* Bottom subtle studio status */}
               <div className="pointer-events-none absolute bottom-4 left-5 z-10 inline-flex items-center gap-2 rounded-full border border-[#142A40]/10 bg-[#FAFAF7]/90 px-3.5 py-1.5 text-[11px] font-medium text-[#142A40] backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#167C80]" aria-hidden="true" />
                 <span>
                   {isDesktop
-                    ? 'Drag to rotate · Hover or tap anatomical points'
+                    ? 'Drag to rotate · Use zoom controls or tap anatomical regions'
                     : 'Tap any point to explore tooth structure'}
                 </span>
               </div>
@@ -410,6 +457,7 @@ export const InteractiveTooth3D: React.FC = () => {
                       activeId={activeId}
                       onSelect={setActiveId}
                       exploreMode={exploreMode}
+                      zoomScale={zoomScale}
                     />
 
                     <ContactShadows
@@ -423,7 +471,9 @@ export const InteractiveTooth3D: React.FC = () => {
                   </Suspense>
 
                   <OrbitControls
-                    enableZoom={false}
+                    enableZoom
+                    minDistance={3.2}
+                    maxDistance={5.8}
                     enablePan={false}
                     minPolarAngle={Math.PI / 3.2}
                     maxPolarAngle={Math.PI / 1.75}
@@ -431,14 +481,12 @@ export const InteractiveTooth3D: React.FC = () => {
                   />
                 </Canvas>
               ) : (
-                /* Lightweight mobile anatomical interactive diagram */
                 <div className="relative flex h-full w-full items-center justify-center p-6">
                   <svg
                     viewBox="0 0 280 320"
                     className="h-full max-h-[320px] w-auto drop-shadow-[0_18px_28px_rgba(20,42,64,0.12)]"
                     aria-label="Interactive anatomical tooth diagram"
                   >
-                    {/* Roots */}
                     <path
                       d="M95 168 C90 218, 86 278, 102 292 C114 300, 128 242, 140 212 C152 242, 166 300, 178 292 C194 278, 190 218, 185 168 Z"
                       fill={activeId === 'root' ? '#D9F0ED' : '#EFE7D6'}
@@ -446,12 +494,10 @@ export const InteractiveTooth3D: React.FC = () => {
                       strokeOpacity="0.18"
                       strokeWidth="2"
                     />
-                    {/* Gumline */}
                     <path
                       d="M52 162 Q140 184 228 162 Q232 182 214 188 Q140 206 66 188 Q48 182 52 162 Z"
                       fill={activeId === 'gumline' ? '#D68D88' : '#E6BDB9'}
                     />
-                    {/* Crown / Enamel */}
                     <path
                       d="M72 110 C70 58, 104 38, 124 44 C135 48, 138 54, 140 54 C142 54, 145 48, 156 44 C176 38, 210 58, 208 110 C206 144, 195 164, 182 168 C154 176, 126 176, 98 168 C85 164, 74 144, 72 110 Z"
                       fill="#FAFAF7"
@@ -465,11 +511,18 @@ export const InteractiveTooth3D: React.FC = () => {
                       }
                       strokeWidth="3"
                     />
-                    {/* Dentin inner core */}
                     <path
                       d="M96 116 C96 82, 118 70, 140 76 C162 70, 184 82, 184 116 C183 142, 168 156, 140 158 C112 156, 97 142, 96 116 Z"
                       fill={activeId === 'dentin' ? '#C6A66B' : '#EAE0C8'}
                       fillOpacity="0.65"
+                    />
+                    <ellipse
+                      cx="140"
+                      cy="128"
+                      rx="16"
+                      ry="26"
+                      fill={activeId === 'pulp' ? '#167C80' : '#D97B7A'}
+                      fillOpacity="0.75"
                     />
                   </svg>
 
@@ -496,10 +549,8 @@ export const InteractiveTooth3D: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Anatomical Information Card & Selector */}
           <div className="lg:col-span-5">
             <div className="rounded-[2rem] border border-[#142A40]/10 bg-[#FFFFFF] p-7 sm:p-9 shadow-[0_22px_50px_-20px_rgba(20,42,64,0.12)]">
-              {/* Feature selector pills */}
               <div className="flex flex-wrap gap-2">
                 {HOTSPOTS.map((spot) => {
                   const isActive = spot.id === activeId;
@@ -520,7 +571,6 @@ export const InteractiveTooth3D: React.FC = () => {
                 })}
               </div>
 
-              {/* Active Feature Card */}
               <div className="mt-7 border-t border-[#142A40]/10 pt-7">
                 <p className="text-[11px] font-semibold tracking-[0.2em] text-[#167C80] uppercase">
                   {activeSpot.subtitle}
@@ -533,13 +583,11 @@ export const InteractiveTooth3D: React.FC = () => {
                 </p>
               </div>
 
-              {/* Educational Disclaimer */}
               <div className="mt-8 flex items-start gap-3 rounded-2xl bg-[#D9F0ED]/45 p-4 text-xs leading-relaxed text-[#142A40]/85">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#167C80]" aria-hidden="true" />
                 <p>
-                  This interactive model is for patient education only and does not
-                  provide diagnosis. Individual oral health is assessed during an
-                  in-clinic dental examination.
+                  Interactive model for general educational purposes only. It is not a
+                  diagnostic tool.
                 </p>
               </div>
             </div>

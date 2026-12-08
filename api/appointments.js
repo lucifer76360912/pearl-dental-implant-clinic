@@ -1,21 +1,23 @@
 const CLINIC_WHATSAPP_NUMBER = (
-  process.env.CLINIC_WHATSAPP_NUMBER || '918198841892'
+  process.env.CLINIC_WHATSAPP_NUMBER || '918288929143'
 ).replace(/\D/g, '');
 
 const ALLOWED_REASONS = new Set([
   'General Dental Consultation',
   'Dental Implants',
-  'Cosmetic Dentistry',
+  'Clear Aligners',
+  'Braces',
+  'Root Canal Treatment',
   'Teeth Whitening',
-  'Wisdom Tooth Concern',
-  'Restorative Care',
+  'Tooth Extraction',
+  'Smile Designing',
   'Other',
 ]);
 
 const ALLOWED_TIMES = new Set([
-  'Morning (9:30 AM – 12:30 PM)',
-  'Afternoon (12:30 PM – 4:00 PM)',
-  'Evening (4:00 PM – 7:30 PM)',
+  'Morning',
+  'Afternoon',
+  'Evening',
   'Flexible / Call to Confirm',
 ]);
 
@@ -43,6 +45,12 @@ function normalizeIndianPhone(raw) {
   return null;
 }
 
+function isValidOptionalEmail(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+}
+
 function isValidFutureOrTodayDate(dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return false;
   const [year, month, day] = dateStr.split('-').map(Number);
@@ -63,20 +71,23 @@ function isValidFutureOrTodayDate(dateStr) {
 
 function buildWhatsAppUrl(payload, referenceId) {
   const lines = [
-    'Hello Pearl Dental and Implant Clinic,',
+    'Hello Smile Dental Clinic (Sector 38-D, Chandigarh),',
     'I would like to request an appointment enquiry:',
     '',
     `Ref: ${referenceId}`,
     `Name: ${payload.fullName}`,
     `Phone: ${payload.phone}`,
-    `Preferred Date: ${payload.preferredDate}`,
-    `Preferred Time: ${payload.preferredTime}`,
-    `Reason for Visit: ${payload.reasonForVisit}`,
   ];
+  if (payload.email) lines.push(`Email: ${payload.email}`);
+  lines.push(
+    `Preferred Treatment: ${payload.reasonForVisit}`,
+    `Preferred Date: ${payload.preferredDate}`,
+    `Preferred Time: ${payload.preferredTime}`
+  );
   if (payload.message) {
-    lines.push(`Notes: ${payload.message}`);
+    lines.push(`Message: ${payload.message}`);
   }
-  lines.push('', 'Please let me know available consultation timings.');
+  lines.push('', 'Please confirm available consultation timings.');
   return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(
     lines.join('\n')
   )}`;
@@ -91,6 +102,7 @@ export default function handler(req, res) {
   const body = req.body || {};
   const fullName = String(body.fullName || '').trim();
   const normalizedPhone = normalizeIndianPhone(body.phone);
+  const email = String(body.email || '').trim().slice(0, 120);
   const preferredDate = String(body.preferredDate || '').trim();
   const preferredTime = String(body.preferredTime || '').trim();
   const reasonForVisit = String(body.reasonForVisit || '').trim();
@@ -103,6 +115,9 @@ export default function handler(req, res) {
   if (!normalizedPhone) {
     errors.phone = 'Please enter a valid 10-digit Indian mobile number.';
   }
+  if (!isValidOptionalEmail(email)) {
+    errors.email = 'Please enter a valid email address or leave it blank.';
+  }
   if (!isValidFutureOrTodayDate(preferredDate)) {
     errors.preferredDate =
       'Please choose a valid date from today up to 6 months ahead.';
@@ -111,7 +126,7 @@ export default function handler(req, res) {
     errors.preferredTime = 'Please select a preferred time window.';
   }
   if (!ALLOWED_REASONS.has(reasonForVisit)) {
-    errors.reasonForVisit = 'Please select a reason for your visit.';
+    errors.reasonForVisit = 'Please select a preferred treatment.';
   }
 
   if (Object.keys(errors).length > 0) {
@@ -123,7 +138,7 @@ export default function handler(req, res) {
   }
 
   const now = Date.now();
-  const referenceId = `PD-${Math.random()
+  const referenceId = `SDC-${Math.random()
     .toString(36)
     .slice(2, 6)
     .toUpperCase()}${String(now).slice(-3)}`;
@@ -132,6 +147,7 @@ export default function handler(req, res) {
     referenceId,
     fullName,
     phone: normalizedPhone,
+    email,
     preferredDate,
     preferredTime,
     reasonForVisit,
@@ -145,7 +161,7 @@ export default function handler(req, res) {
     ok: true,
     referenceId,
     status: 'enquiry_received',
-    note: 'Your appointment enquiry has been recorded. Clinic staff will confirm availability—no slot is final until confirmed.',
+    note: 'Your appointment request has been received. Smile Dental Clinic will confirm final appointment availability.',
     whatsappUrl,
   });
 }

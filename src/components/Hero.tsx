@@ -39,6 +39,12 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
           '-=0.35'
         )
         .fromTo(
+          '.hero-accent-line',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.75 },
+          '-=0.45'
+        )
+        .fromTo(
           '.hero-sub',
           { opacity: 0, y: 20 },
           { opacity: 1, y: 0, duration: 0.75 },
@@ -57,7 +63,6 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
           '-=0.45'
         );
 
-      // Subtle parallax on scroll without hurting mobile performance
       if (videoWrapRef.current && window.matchMedia('(min-width: 768px)').matches) {
         gsap.to(videoWrapRef.current, {
           yPercent: 14,
@@ -76,8 +81,8 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
     return () => ctx.revert();
   }, []);
 
-  const line1Words = ['A', 'HEALTHIER', 'SMILE.'];
-  const line2Words = ['A', 'MORE', 'CONFIDENT', 'YOU.'];
+  const line1Words = ['YOUR', 'SMILE.'];
+  const line2Words = ['OUR', 'PASSION.'];
 
   return (
     <section
@@ -85,15 +90,14 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
       ref={sectionRef}
       className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#142A40] text-[#FAFAF7]"
     >
-      {/* Fullscreen Background Video + Fallback */}
+      {/* Fullscreen Background Video + Poster Fallback */}
       <div
         ref={videoWrapRef}
         className="absolute inset-0 h-full w-full will-change-transform"
       >
-        {/* Poster / Fallback image layer */}
         <img
           src={CLINIC_CONFIG.heroPosterSrc}
-          alt="Dentist consulting warmly with a patient at Pearl Dental and Implant Clinic"
+          alt="Dentist consulting warmly with a patient in a bright modern dental studio"
           className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${
             videoReady && !videoFailed ? 'opacity-0' : 'opacity-100 scale-[1.03]'
           }`}
@@ -110,7 +114,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
             onCanPlay={() => setVideoReady(true)}
             onLoadedData={() => setVideoReady(true)}
             onError={() => setVideoFailed(true)}
-            aria-label="Dentist caring for a patient in a bright modern clinic"
+            aria-label="Modern dental consultation video"
             className={`h-full w-full object-cover object-center transition-opacity duration-1000 ${
               videoReady ? 'opacity-100' : 'opacity-0'
             }`}
@@ -122,7 +126,6 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
           </video>
         )}
 
-        {/* Cinematic soft midnight-navy gradient overlays for crisp text readability */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#142A40]/88 via-[#142A40]/58 to-[#142A40]/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#142A40]/80 via-transparent to-[#142A40]/45" />
       </div>
@@ -134,22 +137,20 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
         <div className="hidden lg:block absolute right-[8%] top-[52%] h-2 w-2 rounded-full bg-[#C6A66B]/60" />
       </div>
 
-      {/* Main Left-Aligned Hero Composition */}
+      {/* Main Hero Composition */}
       <div
         ref={contentRef}
         className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-28 pb-24 sm:px-8 lg:px-10"
       >
         <div className="max-w-2xl lg:max-w-3xl">
-          {/* Small top label */}
           <div className="hero-kicker mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
             <span className="h-2 w-2 rounded-full bg-[#D9F0ED]" />
             <span className="font-[family-name:var(--font-display)] text-[11px] font-semibold tracking-[0.22em] text-[#FAFAF7] uppercase">
-              Pearl Dental and Implant Clinic
+              SMILE DENTAL CLINIC | CHANDIGARH
             </span>
           </div>
 
-          {/* Main staggered headline */}
-          <h1 className="font-[family-name:var(--font-display)] text-[2.4rem] leading-[1.06] font-bold tracking-[-0.025em] text-[#FAFAF7] sm:text-5xl md:text-6xl lg:text-[4.25rem]">
+          <h1 className="font-[family-name:var(--font-display)] text-[2.75rem] leading-[1.04] font-bold tracking-[-0.025em] text-[#FAFAF7] sm:text-6xl md:text-7xl lg:text-[4.75rem]">
             <span className="block overflow-hidden pb-1">
               {line1Words.map((word, idx) => (
                 <span
@@ -165,8 +166,8 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
                 <span
                   key={word + idx}
                   className={`hero-word inline-block will-change-transform ${
-                    word === 'CONFIDENT'
-                      ? 'mr-[0.34em] font-[family-name:var(--font-editorial)] italic font-medium text-[#FAFAF7]'
+                    word === 'PASSION.'
+                      ? 'font-[family-name:var(--font-editorial)] italic font-medium text-[#FAFAF7]'
                       : 'mr-[0.26em]'
                   }`}
                 >
@@ -176,10 +177,18 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
             </span>
           </h1>
 
-          {/* Supporting copy */}
-          <p className="hero-sub mt-6 max-w-xl text-base leading-relaxed text-[#FAFAF7]/88 sm:text-lg md:text-[1.15rem]">
-            Experience thoughtful dental care, modern treatment solutions, and a
-            comfortable approach to every smile.
+          <div
+            className="hero-accent-line mt-6 h-[2px] w-24 origin-left rounded-full bg-gradient-to-r from-[#D9F0ED] to-[#C6A66B]"
+            aria-hidden="true"
+          />
+
+          <p className="hero-sub mt-5 text-xs font-semibold tracking-[0.24em] text-[#D9F0ED] uppercase">
+            MODERN DENTISTRY. PERSONALIZED CARE.
+          </p>
+
+          <p className="hero-sub mt-4 max-w-xl text-base leading-relaxed text-[#FAFAF7]/88 sm:text-lg md:text-[1.15rem]">
+            Every smile deserves thoughtful care. Discover modern dental treatments designed
+            around your comfort, confidence, and long-term oral health.
           </p>
 
           {/* Primary & Secondary CTAs */}
@@ -201,21 +210,20 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
               onClick={onExploreClick}
               className="hero-cta inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-7 py-4 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.1em] text-[#FAFAF7] uppercase backdrop-blur-md transition-all duration-300 hover:border-white/50 hover:bg-white/18 cursor-pointer"
             >
-              <span>Explore Our Services</span>
+              <span>Explore Our Treatments</span>
             </button>
           </div>
 
-          {/* Floating subtle reassurance badge */}
           <div className="hero-floating-pill mt-10 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#142A40]/55 px-4 py-2.5 backdrop-blur-md">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#D9F0ED]/20 text-[#D9F0ED]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <div className="flex flex-col">
               <span className="text-[11px] font-semibold tracking-[0.18em] text-[#FAFAF7] uppercase">
-                Your Smile Matters.
+                CREATING CONFIDENT SMILES.
               </span>
               <span className="text-[11px] text-[#D9F0ED]/80">
-                Confidence begins with your smile · Kurali, Punjab
+                Dr. Sumeet Gupta · Sector 38-D, Chandigarh
               </span>
             </div>
           </div>
@@ -240,7 +248,6 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreClick }) => {
         </span>
       </button>
 
-      {/* Smooth transition gradient into Pearl White */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#FAFAF7] to-transparent"

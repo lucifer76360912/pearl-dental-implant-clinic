@@ -46,18 +46,18 @@ export const Treatments: React.FC<TreatmentsProps> = ({ onSelectTreatment }) => 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading
-            label="Treatments & Services"
+            label="Our Dental Treatments"
             title="COMPLETE CARE FOR EVERY SMILE."
-            subtitle="Explore dental care options designed to support your oral health and smile goals."
+            subtitle="Explore implants, clear aligners, root canal care, teeth whitening, orthodontics, and restorative treatments tailored to your needs."
           />
 
           <p className="max-w-xs text-xs leading-relaxed text-[#28343C]/70 lg:text-right">
-            All services and suitability are discussed and confirmed directly with the
-            clinic during your consultation.
+            Suitability for each treatment is discussed personally following an
+            in-clinic dental assessment.
           </p>
         </div>
 
-        <div className="services-grid mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        <div className="services-grid mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
           {SERVICES.map((service: ServiceItem) => (
             <article
               key={service.id}
@@ -70,10 +70,9 @@ export const Treatments: React.FC<TreatmentsProps> = ({ onSelectTreatment }) => 
               }}
               tabIndex={0}
               role="button"
-              aria-label={`Enquire about ${service.title}`}
+              aria-label={`Explore ${service.title}`}
               className="service-card group flex cursor-pointer flex-col overflow-hidden rounded-[1.5rem] border border-[#142A40]/8 bg-[#FFFFFF] shadow-[0_12px_34px_-16px_rgba(20,42,64,0.1)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-[#167C80]/25 hover:bg-[#FAFAF7] hover:shadow-[0_26px_54px_-18px_rgba(20,42,64,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#167C80]"
             >
-              {/* Image container */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2F0EA]">
                 <img
                   src={service.image}
@@ -88,30 +87,29 @@ export const Treatments: React.FC<TreatmentsProps> = ({ onSelectTreatment }) => 
                 </span>
               </div>
 
-              {/* Card Body */}
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.015em] text-[#142A40] transition-colors duration-300 group-hover:text-[#167C80]">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.015em] text-[#142A40] transition-colors duration-300 group-hover:text-[#167C80]">
                       {service.title}
                     </h3>
                     <span
                       aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#142A40]/12 bg-[#FAFAF7] text-[#142A40] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#167C80] group-hover:bg-[#167C80] group-hover:text-white"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#142A40]/12 bg-[#FAFAF7] text-[#142A40] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#167C80] group-hover:bg-[#167C80] group-hover:text-white"
                     >
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-[#28343C]/85 sm:text-[15px]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#28343C]/85">
                     {service.description}
                   </p>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#142A40]/8 pt-4 text-xs">
+                <div className="mt-5 flex items-center justify-between border-t border-[#142A40]/8 pt-4 text-[11px]">
                   <span className="text-[#28343C]/65">{service.consultationNote}</span>
                   <span className="ml-2 shrink-0 font-[family-name:var(--font-button)] font-semibold tracking-[0.06em] text-[#167C80] uppercase opacity-80 transition-opacity group-hover:opacity-100">
-                    Enquire
+                    Explore
                   </span>
                 </div>
               </div>

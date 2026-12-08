@@ -1,13 +1,13 @@
 import React from 'react';
 import { CLINIC_CONFIG } from '../config/clinic';
 
-interface PearlLogoProps {
+interface SmileLogoProps {
   variant?: 'light' | 'dark';
   showSubtitle?: boolean;
   className?: string;
 }
 
-export const PearlLogo: React.FC<PearlLogoProps> = ({
+export const SmileLogo: React.FC<SmileLogoProps> = ({
   variant = 'dark',
   showSubtitle = true,
   className = '',
@@ -29,20 +29,19 @@ export const PearlLogo: React.FC<PearlLogoProps> = ({
           fill="none"
           aria-hidden="true"
         >
-          {/* Minimal pearl-and-tooth silhouette */}
+          {/* Minimal tooth + gentle smile arc symbol */}
           <path
             d="M20 7C13.8 7 10.5 11.2 10.5 16.4C10.5 20.6 12.4 24.8 13.8 31.1C14.3 33.1 16.2 33.7 17.4 32.1C18.4 30.8 19.2 27.9 20 27.9C20.8 27.9 21.6 30.8 22.6 32.1C23.8 33.7 25.7 33.1 26.2 31.1C27.6 24.8 29.5 20.6 29.5 16.4C29.5 11.2 26.2 7 20 7Z"
             fill="currentColor"
             fillOpacity="0.96"
           />
-          <circle
-            cx="20"
-            cy="15.2"
-            r="3.2"
-            fill="#D9F0ED"
-            stroke="#C6A66B"
-            strokeWidth="1.2"
+          <path
+            d="M15.2 16.5C16.5 18.6 23.5 18.6 24.8 16.5"
+            stroke="#167C80"
+            strokeWidth="2"
+            strokeLinecap="round"
           />
+          <circle cx="26.5" cy="11.5" r="2" fill="#C6A66B" />
         </svg>
       </div>
 
@@ -56,11 +55,11 @@ export const PearlLogo: React.FC<PearlLogoProps> = ({
         </span>
         {showSubtitle && (
           <span
-            className={`mt-0.5 text-[10px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 ${
+            className={`mt-0.5 text-[9.5px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 ${
               isLight ? 'text-[#D9F0ED]/90' : 'text-[#167C80]'
             }`}
           >
-            {CLINIC_CONFIG.subtitle}
+            {CLINIC_CONFIG.tagline}
           </span>
         )}
       </div>

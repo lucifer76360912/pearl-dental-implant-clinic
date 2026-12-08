@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
+import { Instagram, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
 import { CLINIC_CONFIG, buildClinicWhatsAppUrl } from '../config/clinic';
 import { SectionHeading } from './SectionHeading';
 
@@ -13,12 +13,11 @@ export const LocationContact: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionHeading
           label="Location & Contact"
-          title="WE'RE HERE FOR YOUR SMILE."
-          subtitle="Conveniently located on Chandigarh Road in Kurali, Punjab. Reach out by phone, WhatsApp, or visit us with Google Maps directions."
+          title="VISIT SMILE DENTAL CLINIC."
+          subtitle="Located at Community Centre, SCO 167, Market Road, near Pro Ultimate Gym, Sector 38-D, Chandigarh."
         />
 
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-          {/* Left: Exact Clinic Details & Action Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -28,7 +27,7 @@ export const LocationContact: React.FC = () => {
           >
             <div>
               <span className="inline-block rounded-full bg-[#D9F0ED] px-3.5 py-1 text-[10.5px] font-semibold tracking-[0.18em] text-[#142A40] uppercase">
-                Clinic Address
+                Sector 38-D · Chandigarh
               </span>
 
               <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#142A40]">
@@ -61,42 +60,51 @@ export const LocationContact: React.FC = () => {
                   <span>{CLINIC_CONFIG.phoneDisplay}</span>
                 </a>
                 <p className="mt-2 text-xs text-[#28343C]/70">
-                  Please call or message ahead to confirm consultation availability.
+                  Please call or message on WhatsApp to confirm consultation timings and
+                  availability.
                 </p>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="mt-8 flex flex-col gap-3">
+            {/* 4 Action Buttons */}
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <a
-                href={CLINIC_CONFIG.googleMapsUrl}
+                href={CLINIC_CONFIG.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#142A40] px-6 py-4 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.1em] text-[#FAFAF7] uppercase shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#167C80]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#142A40] px-4 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-[#FAFAF7] uppercase shadow-md transition-colors hover:bg-[#167C80]"
               >
                 <Navigation className="h-4 w-4" aria-hidden="true" />
                 <span>Get Directions</span>
               </a>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <a
-                  href={CLINIC_CONFIG.phoneHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#167C80] px-5 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#12686B]"
-                >
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  <span>Call Now</span>
-                </a>
+              <a
+                href={CLINIC_CONFIG.phoneHref}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#167C80] px-4 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#12686B]"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span>Call Now</span>
+              </a>
 
-                <a
-                  href={buildClinicWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#167C80]/35 bg-[#D9F0ED]/45 px-5 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-[#142A40] uppercase transition-colors hover:bg-[#D9F0ED]"
-                >
-                  <MessageCircle className="h-4 w-4 text-[#167C80]" aria-hidden="true" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
+              <a
+                href={buildClinicWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#167C80]/35 bg-[#D9F0ED]/45 px-4 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-[#142A40] uppercase transition-colors hover:bg-[#D9F0ED]"
+              >
+                <MessageCircle className="h-4 w-4 text-[#167C80]" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+
+              <a
+                href={CLINIC_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#142A40]/15 bg-[#F2F0EA] px-4 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-[#142A40] uppercase transition-colors hover:bg-[#D9F0ED]"
+              >
+                <Instagram className="h-4 w-4 text-[#167C80]" aria-hidden="true" />
+                <span>Instagram</span>
+              </a>
             </div>
           </motion.div>
 
@@ -109,12 +117,20 @@ export const LocationContact: React.FC = () => {
             className="relative min-h-[360px] overflow-hidden rounded-[2rem] border border-[#142A40]/10 bg-[#F2F0EA] shadow-[0_20px_50px_-24px_rgba(20,42,64,0.14)] lg:col-span-7"
           >
             <iframe
-              title="Pearl Dental and Implant Clinic Location on Google Maps"
+              title="Smile Dental Clinic Location on Google Maps — Sector 38-D, Chandigarh"
               src={CLINIC_CONFIG.googleMapsEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="h-full min-h-[360px] w-full border-0 lg:min-h-[460px]"
             />
+            <a
+              href={CLINIC_CONFIG.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-4 left-4 rounded-full border border-[#142A40]/15 bg-[#FAFAF7]/95 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#142A40] shadow-md backdrop-blur-sm transition-colors hover:bg-[#142A40] hover:text-[#FAFAF7]"
+            >
+              Open Sector 38-D in Google Maps ↗
+            </a>
           </motion.div>
         </div>
       </div>

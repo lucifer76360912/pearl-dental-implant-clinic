@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Lock,
+  Mail,
   MessageCircle,
   Phone,
   Send,
@@ -26,6 +27,7 @@ interface AppointmentSectionProps {
 interface FormState {
   fullName: string;
   phone: string;
+  email: string;
   preferredDate: string;
   preferredTime: string;
   reasonForVisit: string;
@@ -35,6 +37,7 @@ interface FormState {
 interface FormErrors {
   fullName?: string;
   phone?: string;
+  email?: string;
   preferredDate?: string;
   preferredTime?: string;
   reasonForVisit?: string;
@@ -76,6 +79,12 @@ function isValidIndianMobile(raw: string): boolean {
   return false;
 }
 
+function isValidOptionalEmail(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+}
+
 export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
   preselectedReason,
 }) => {
@@ -85,6 +94,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
   const [form, setForm] = useState<FormState>({
     fullName: '',
     phone: '',
+    email: '',
     preferredDate: '',
     preferredTime: PREFERRED_TIME_OPTIONS[0],
     reasonForVisit: preselectedReason || REASON_FOR_VISIT_OPTIONS[0],
@@ -112,6 +122,9 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
     if (!isValidIndianMobile(data.phone)) {
       next.phone = 'Please enter a valid 10-digit Indian mobile number.';
     }
+    if (!isValidOptionalEmail(data.email)) {
+      next.email = 'Please enter a valid email address or leave blank.';
+    }
     if (!data.preferredDate) {
       next.preferredDate = 'Please select your preferred date.';
     } else if (data.preferredDate < todayIso || data.preferredDate > maxIso) {
@@ -121,26 +134,29 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
       next.preferredTime = 'Please select a preferred time window.';
     }
     if (!data.reasonForVisit) {
-      next.reasonForVisit = 'Please choose a reason for your visit.';
+      next.reasonForVisit = 'Please choose a preferred treatment.';
     }
     return next;
   };
 
   const buildLocalWhatsAppFallbackUrl = (data: FormState) => {
     const lines = [
-      'Hello Pearl Dental and Implant Clinic,',
+      'Hello Smile Dental Clinic (Sector 38-D, Chandigarh),',
       'I would like to request an appointment enquiry:',
       '',
       `Name: ${data.fullName.trim()}`,
       `Phone: ${data.phone.trim()}`,
-      `Preferred Date: ${data.preferredDate}`,
-      `Preferred Time: ${data.preferredTime}`,
-      `Reason for Visit: ${data.reasonForVisit}`,
     ];
+    if (data.email.trim()) lines.push(`Email: ${data.email.trim()}`);
+    lines.push(
+      `Preferred Treatment: ${data.reasonForVisit}`,
+      `Preferred Date: ${data.preferredDate}`,
+      `Preferred Time: ${data.preferredTime}`
+    );
     if (data.message.trim()) {
       lines.push(`Message: ${data.message.trim()}`);
     }
-    lines.push('', 'Please share available consultation timings.');
+    lines.push('', 'Please confirm available consultation timings.');
     return buildClinicWhatsAppUrl(lines.join('\n'));
   };
 
@@ -159,7 +175,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
     const signature = `${form.phone.replace(/\D/g, '')}|${form.preferredDate}|${form.reasonForVisit}`;
     if (signature === lastSubmittedSignature && submitted) {
       setSubmitError(
-        'This enquiry was already submitted. You can open WhatsApp below or update your details for a new request.'
+        'This request was already submitted. Use WhatsApp below or update your details for a new request.'
       );
       return;
     }
@@ -183,7 +199,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
           setErrors(payload.errors);
         }
         setSubmitError(
-          payload?.error || 'Could not submit your enquiry. Please review the form.'
+          payload?.error || 'Could not submit your request. Please review the form.'
         );
         return;
       }
@@ -196,7 +212,6 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
         summary: { ...form },
       });
     } catch {
-      // Functional WhatsApp enquiry fallback when API backend isn't running (e.g. static host)
       const fallbackUrl = buildLocalWhatsAppFallbackUrl(form);
       setLastSubmittedSignature(signature);
       setSubmitted({
@@ -204,7 +219,6 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
         mode: 'whatsapp-fallback',
         summary: { ...form },
       });
-      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
     } finally {
       setIsSubmitting(false);
     }
@@ -215,7 +229,6 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
       id="book"
       className="relative overflow-hidden bg-gradient-to-br from-[#D9F0ED]/55 via-[#FAFAF7] to-[#F2F0EA]/90 py-20 sm:py-28 lg:py-32"
     >
-      {/* Decorative calm pearl backdrop orb */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-[#167C80]/10 blur-3xl"
@@ -223,18 +236,18 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
-          {/* Left column: Reassurance copy & direct contact options */}
+          {/* Left Column */}
           <div className="lg:col-span-5">
             <SectionHeading
-              label="Appointment Enquiry"
-              title="LET'S TAKE CARE OF YOUR SMILE."
-              subtitle="Have a dental concern or want to explore your treatment options? Get in touch with our clinic to request an appointment."
+              label="Book an Appointment"
+              title="LET'S GET YOU SMILING."
+              subtitle="Take the first step towards better dental care. Contact Smile Dental Clinic to discuss your concerns and request an appointment."
             />
 
             <div className="mt-8 space-y-4">
               <div className="rounded-2xl border border-[#142A40]/10 bg-[#FFFFFF]/90 p-5 shadow-[0_12px_30px_-18px_rgba(20,42,64,0.12)]">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-[#167C80] uppercase">
-                  Direct Clinic Desk
+                  Direct Clinic Desk · Sector 38-D
                 </p>
                 <a
                   href={CLINIC_CONFIG.phoneHref}
@@ -244,8 +257,8 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                   <span>{CLINIC_CONFIG.phoneDisplay}</span>
                 </a>
                 <p className="mt-2 text-xs leading-relaxed text-[#28343C]/75">
-                  Prefer a quick message? Send your preferred date and concern directly
-                  to our clinic WhatsApp desk.
+                  Prefer a quick message? Send your preferred date and treatment interest
+                  directly to our clinic WhatsApp desk.
                 </p>
                 <a
                   href={buildClinicWhatsAppUrl()}
@@ -263,17 +276,15 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                 <div>
                   <p className="font-semibold text-[#142A40]">Your Privacy Matters</p>
                   <p className="mt-1">
-                    Your contact details and preferred time are used solely to respond
-                    to your appointment enquiry. Please avoid sharing sensitive medical
-                    records here; clinical history is discussed confidentially in
-                    person.
+                    Submitting this form sends an appointment request only. Our clinic
+                    desk will contact you to confirm an available consultation slot.
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right column: Enquiry Form Card */}
+          {/* Right Form Card */}
           <div className="lg:col-span-7">
             <motion.div
               initial={{ opacity: 0, y: 24 }}
@@ -290,20 +301,20 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
 
                   <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#142A40]">
                     {submitted.mode === 'backend'
-                      ? 'Appointment Enquiry Received'
-                      : 'WhatsApp Enquiry Ready'}
+                      ? 'Appointment Request Received'
+                      : 'WhatsApp Appointment Request Ready'}
                   </h3>
 
                   <p className="mt-2.5 text-sm leading-relaxed text-[#28343C]/85">
                     {submitted.mode === 'backend'
-                      ? 'Thank you for reaching out to Pearl Dental and Implant Clinic. Your enquiry has been recorded. Please note that your appointment slot is not final until confirmed by our clinic team.'
-                      : 'Your appointment enquiry message has been prepared for WhatsApp. Please send the message in WhatsApp so our clinic team can confirm available consultation timings.'}
+                      ? 'Thank you for contacting Smile Dental Clinic. Your appointment request has been recorded. Please note that your appointment is not confirmed until verified by our clinic desk.'
+                      : 'Your appointment request details are validated and prepared for WhatsApp. Send the message below so our clinic desk can confirm available timings.'}
                   </p>
 
                   <div className="mt-6 rounded-2xl border border-[#142A40]/10 bg-[#FAFAF7] p-5 text-sm">
                     {submitted.referenceId && (
                       <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-[#167C80] uppercase">
-                        Enquiry Reference: {submitted.referenceId}
+                        Request Reference: {submitted.referenceId}
                       </p>
                     )}
                     <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
@@ -314,7 +325,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#28343C]/60">Phone Number</dt>
+                        <dt className="text-[#28343C]/60">Mobile Number</dt>
                         <dd className="font-semibold text-[#142A40]">
                           {submitted.summary.phone}
                         </dd>
@@ -326,7 +337,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#28343C]/60">Reason for Visit</dt>
+                        <dt className="text-[#28343C]/60">Preferred Treatment</dt>
                         <dd className="font-semibold text-[#142A40]">
                           {submitted.summary.reasonForVisit}
                         </dd>
@@ -342,7 +353,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#167C80] px-6 py-3.5 font-[family-name:var(--font-button)] text-xs font-semibold tracking-[0.08em] text-white uppercase shadow-md transition-colors hover:bg-[#12686B]"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      <span>Continue on WhatsApp</span>
+                      <span>Send via WhatsApp ({CLINIC_CONFIG.phoneDisplay})</span>
                     </a>
                     <button
                       type="button"
@@ -351,6 +362,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                         setForm({
                           fullName: '',
                           phone: '',
+                          email: '',
                           preferredDate: '',
                           preferredTime: PREFERRED_TIME_OPTIONS[0],
                           reasonForVisit: REASON_FOR_VISIT_OPTIONS[0],
@@ -359,7 +371,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                       }}
                       className="inline-flex items-center justify-center rounded-xl border border-[#142A40]/15 bg-[#F2F0EA] px-5 py-3.5 text-xs font-semibold text-[#142A40] transition-colors hover:bg-[#D9F0ED]/50 cursor-pointer"
                     >
-                      New Enquiry
+                      New Request
                     </button>
                   </div>
                 </div>
@@ -376,7 +388,6 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                   )}
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    {/* Full Name */}
                     <div>
                       <label
                         htmlFor="booking-full-name"
@@ -411,13 +422,12 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                       )}
                     </div>
 
-                    {/* Phone Number */}
                     <div>
                       <label
                         htmlFor="booking-phone"
                         className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#142A40] uppercase"
                       >
-                        Phone Number <span className="text-[#167C80]">*</span>
+                        Mobile Number <span className="text-[#167C80]">*</span>
                       </label>
                       <div className="relative">
                         <Phone
@@ -449,7 +459,68 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    {/* Preferred Date */}
+                    <div>
+                      <label
+                        htmlFor="booking-email"
+                        className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#142A40] uppercase"
+                      >
+                        Email Address{' '}
+                        <span className="font-normal normal-case text-[#28343C]/60">
+                          (Optional)
+                        </span>
+                      </label>
+                      <div className="relative">
+                        <Mail
+                          className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#167C80]/70"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="booking-email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="you@example.com"
+                          value={form.email}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, email: e.target.value }))
+                          }
+                          aria-invalid={Boolean(errors.email)}
+                          className={`w-full rounded-xl border bg-[#FAFAF7] py-3 pr-4 pl-10 text-sm text-[#142A40] placeholder:text-[#28343C]/45 focus:border-[#167C80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9F0ED] ${
+                            errors.email ? 'border-red-400' : 'border-[#142A40]/15'
+                          }`}
+                        />
+                      </div>
+                      {errors.email && (
+                        <p className="mt-1.5 text-xs text-red-600">{errors.email}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="booking-reason"
+                        className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#142A40] uppercase"
+                      >
+                        Preferred Treatment <span className="text-[#167C80]">*</span>
+                      </label>
+                      <select
+                        id="booking-reason"
+                        name="reasonForVisit"
+                        value={form.reasonForVisit}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, reasonForVisit: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-[#142A40]/15 bg-[#FAFAF7] px-4 py-3 text-sm text-[#142A40] focus:border-[#167C80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9F0ED]"
+                      >
+                        {REASON_FOR_VISIT_OPTIONS.map((reason) => (
+                          <option key={reason} value={reason}>
+                            {reason}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="booking-date"
@@ -488,7 +559,6 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                       )}
                     </div>
 
-                    {/* Preferred Time */}
                     <div>
                       <label
                         htmlFor="booking-time"
@@ -520,38 +590,12 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                     </div>
                   </div>
 
-                  {/* Reason for Visit */}
-                  <div>
-                    <label
-                      htmlFor="booking-reason"
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#142A40] uppercase"
-                    >
-                      Reason for Visit <span className="text-[#167C80]">*</span>
-                    </label>
-                    <select
-                      id="booking-reason"
-                      name="reasonForVisit"
-                      value={form.reasonForVisit}
-                      onChange={(e) =>
-                        setForm((p) => ({ ...p, reasonForVisit: e.target.value }))
-                      }
-                      className="w-full rounded-xl border border-[#142A40]/15 bg-[#FAFAF7] px-4 py-3 text-sm text-[#142A40] focus:border-[#167C80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9F0ED]"
-                    >
-                      {REASON_FOR_VISIT_OPTIONS.map((reason) => (
-                        <option key={reason} value={reason}>
-                          {reason}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Additional Message */}
                   <div>
                     <label
                       htmlFor="booking-message"
                       className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#142A40] uppercase"
                     >
-                      Additional Message{' '}
+                      Message{' '}
                       <span className="font-normal normal-case text-[#28343C]/60">
                         (Optional)
                       </span>
@@ -561,7 +605,7 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                       name="message"
                       rows={3}
                       maxLength={500}
-                      placeholder="Briefly let us know how we can help or any scheduling preference..."
+                      placeholder="Briefly share your concern or scheduling preference..."
                       value={form.message}
                       onChange={(e) =>
                         setForm((p) => ({ ...p, message: e.target.value }))
@@ -579,13 +623,13 @@ export const AppointmentSection: React.FC<AppointmentSectionProps> = ({
                       <Send className="h-4 w-4" aria-hidden="true" />
                       <span>
                         {isSubmitting
-                          ? 'Sending Enquiry...'
+                          ? 'Sending Request...'
                           : 'Request an Appointment'}
                       </span>
                     </button>
                     <p className="mt-3 text-center text-[11.5px] text-[#28343C]/65">
-                      Submitting sends an appointment enquiry—final timing is confirmed
-                      directly by our clinic desk.
+                      Appointment requests are confirmed directly by Smile Dental Clinic
+                      staff.
                     </p>
                   </div>
                 </form>

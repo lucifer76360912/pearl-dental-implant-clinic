@@ -5,7 +5,12 @@ import { SectionHeading } from './SectionHeading';
 
 interface GalleryEntry {
   id: string;
-  category: 'Clinic Interiors' | 'Treatment Rooms' | 'Consultation' | 'Smile Photography';
+  category:
+    | 'Clinic Interior'
+    | 'Dental Treatments'
+    | 'Smile Designing'
+    | 'Teeth Whitening'
+    | 'Dental Implants';
   title: string;
   caption: string;
   image: string;
@@ -16,7 +21,7 @@ interface GalleryEntry {
 const GALLERY_ENTRIES: GalleryEntry[] = [
   {
     id: 'lounge',
-    category: 'Clinic Interiors',
+    category: 'Clinic Interior',
     title: 'Calm Arrival & Reception Lounge',
     caption: 'Warm ivory tones and soft daylight designed to put patients at ease.',
     image: '/images/gallery-lounge.jpg',
@@ -25,8 +30,8 @@ const GALLERY_ENTRIES: GalleryEntry[] = [
   },
   {
     id: 'hygiene',
-    category: 'Treatment Rooms',
-    title: 'Clinical Hygiene & Treatment Suite',
+    category: 'Dental Treatments',
+    title: 'Clinical Hygiene & Operatory Suite',
     caption: 'Clean, organized instrumentation and uncluttered treatment spaces.',
     image: '/images/gallery-hygiene.jpg',
     alt: 'Spotless modern dental treatment room with clinical instrumentation tray',
@@ -34,7 +39,7 @@ const GALLERY_ENTRIES: GalleryEntry[] = [
   },
   {
     id: 'smile-natural',
-    category: 'Smile Photography',
+    category: 'Smile Designing',
     title: 'Natural, Confident Smiles',
     caption: 'Respecting individual facial harmony and natural tooth texture.',
     image: '/images/gallery-smile.jpg',
@@ -42,28 +47,28 @@ const GALLERY_ENTRIES: GalleryEntry[] = [
     spanClass: 'md:col-span-4 aspect-square',
   },
   {
-    id: 'consultation',
-    category: 'Consultation',
-    title: 'Attentive Dentist Consultation',
-    caption: 'Clear explanations so you can explore dental options with confidence.',
-    image: '/images/treatment-general.jpg',
-    alt: 'Dentist speaking reassuringly with a patient during consultation',
+    id: 'implants',
+    category: 'Dental Implants',
+    title: 'Implant & Restorative Planning',
+    caption: 'Precision tooth replacement options explored during consultation.',
+    image: '/images/treatment-implants.jpg',
+    alt: 'Dental implant fixture and ceramic crown educational model',
     spanClass: 'md:col-span-3 aspect-[4/3] md:aspect-auto',
   },
   {
-    id: 'smile-editorial',
-    category: 'Smile Photography',
-    title: 'Everyday Comfort & Function',
-    caption: 'Care focused on healthy oral function and comfort.',
-    image: '/images/treatment-cosmetic.jpg',
-    alt: 'Candid natural smile portrait in soft daylight',
+    id: 'whitening',
+    category: 'Teeth Whitening',
+    title: 'Bright, Natural Aesthetics',
+    caption: 'Thoughtful smile care tailored around tooth health and comfort.',
+    image: '/images/treatment-whitening.jpg',
+    alt: 'Natural bright smile photographed in soft studio light',
     spanClass: 'md:col-span-6 aspect-[16/10]',
   },
   {
     id: 'examination',
-    category: 'Treatment Rooms',
-    title: 'Restorative & Diagnostic Care',
-    caption: 'Thoughtful clinical assessment before recommending next steps.',
+    category: 'Dental Treatments',
+    title: 'Attentive Diagnostic Care',
+    caption: 'Careful assessment before recommending suitable treatment options.',
     image: '/images/treatment-wisdom.jpg',
     alt: 'Modern dental examination setting with patient and dentist',
     spanClass: 'md:col-span-6 aspect-[16/10]',
@@ -76,10 +81,11 @@ export const ClinicGallery: React.FC = () => {
 
   const categories = [
     'All',
-    'Clinic Interiors',
-    'Treatment Rooms',
-    'Consultation',
-    'Smile Photography',
+    'Clinic Interior',
+    'Dental Treatments',
+    'Smile Designing',
+    'Teeth Whitening',
+    'Dental Implants',
   ];
 
   const filteredEntries =
@@ -121,9 +127,9 @@ export const ClinicGallery: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading
-            label="Clinic Gallery"
-            title="A CLOSER LOOK AT PEARL."
-            subtitle="Step inside an atmosphere shaped by natural light, calm spaces, and attentive care."
+            label="Smile Gallery"
+            title="SMILES TELL OUR STORY."
+            subtitle="Explore editorial smile-care and clinical environment previews—never fabricated before-and-after claims."
           />
 
           <div
@@ -206,18 +212,16 @@ export const ClinicGallery: React.FC = () => {
           ))}
         </div>
 
-        {/* Transparent note on visual assets */}
         <div className="mt-8 flex items-center gap-2.5 text-xs text-[#28343C]/70">
           <Info className="h-4 w-4 shrink-0 text-[#167C80]" aria-hidden="true" />
           <p>
-            Editorial clinic-environment and smile-care visuals are presented for
-            atmospheric preview; on-site clinic photographs can be updated directly via
-            clinic configuration.
+            Illustrative dental-care visuals are shown for editorial preview. Individual
+            clinical results vary and are discussed personally during consultation.
           </p>
         </div>
       </div>
 
-      {/* Accessible Full-Screen Lightbox */}
+      {/* Lightbox */}
       <AnimatePresence>
         {activeLightboxItem && lightboxIndex !== null && (
           <motion.div

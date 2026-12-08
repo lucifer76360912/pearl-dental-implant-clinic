@@ -54,7 +54,6 @@ export const WhyChooseUs: React.FC = () => {
       ref={sectionRef}
       className="relative overflow-hidden bg-[#142A40] py-20 text-[#FAFAF7] sm:py-28 lg:py-32"
     >
-      {/* Subtle atmospheric pearl/aqua glows */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-28 right-0 h-96 w-96 rounded-full bg-[#167C80]/20 blur-[110px]"
@@ -64,7 +63,6 @@ export const WhyChooseUs: React.FC = () => {
         className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-[#C6A66B]/12 blur-[100px]"
       />
 
-      {/* Subtle floating 3D-inspired sculpted pearl rings */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-8 top-16 hidden lg:block opacity-35"
@@ -78,13 +76,13 @@ export const WhyChooseUs: React.FC = () => {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionHeading
-          label="Why Choose Pearl Dental"
-          title="CARE THAT PUTS YOU AT EASE."
+          label="Why Choose Smile Dental Clinic"
+          title="CARE THAT PUTS YOU FIRST."
           subtitle="Thoughtful dental care shaped around comfort, clear communication, and clinical cleanliness."
           theme="dark"
         />
 
-        <div className="why-grid mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
+        <div className="why-grid mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
           {WHY_CHOOSE_FEATURES.map((item) => (
             <div
               key={item.number}

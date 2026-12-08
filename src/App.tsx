@@ -9,12 +9,15 @@ import { Hero } from './components/Hero';
 import { BrandIntro } from './components/BrandIntro';
 import { Treatments } from './components/Treatments';
 import { WhyChooseUs } from './components/WhyChooseUs';
+import { DoctorProfile } from './components/DoctorProfile';
 import { InteractiveTooth3D } from './components/InteractiveTooth3D';
-import { SmileShowcase } from './components/SmileShowcase';
 import { PatientJourney } from './components/PatientJourney';
 import { ClinicGallery } from './components/ClinicGallery';
+import { PatientReviews } from './components/PatientReviews';
+import { DentalFAQ } from './components/DentalFAQ';
 import { AppointmentSection } from './components/AppointmentSection';
 import { LocationContact } from './components/LocationContact';
+import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -92,17 +95,23 @@ export function App() {
 
           <WhyChooseUs />
 
-          <InteractiveTooth3D />
+          <DoctorProfile onBookConsultation={() => scrollToSection('book')} />
 
-          <SmileShowcase onBookConsultation={() => scrollToSection('book')} />
+          <InteractiveTooth3D />
 
           <PatientJourney />
 
           <ClinicGallery />
 
+          <PatientReviews />
+
+          <DentalFAQ />
+
           <AppointmentSection preselectedReason={preselectedReason} />
 
           <LocationContact />
+
+          <FinalCTA onBookClick={() => scrollToSection('book')} />
         </main>
 
         <Footer
